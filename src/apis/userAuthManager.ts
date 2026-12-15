@@ -1,8 +1,8 @@
 import type { LoginData } from './type/user'
 import type { UserStore } from '@/stores/user'
 
-export function getSession() {
-  return request<string>('/auth/get_session.do', { type: 'LOGIN' })
+export function getSession(type: 'LOGIN' | 'SIGNUP') {
+  return request<string>('/auth/get_session.do', { type })
 }
 
 /**

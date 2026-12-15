@@ -25,7 +25,7 @@ async function login() {
   }
 
   try {
-    const session = await getSession().then(r => unwrap(r, fail))
+    const session = await getSession('LOGIN').then(r => unwrap(r, fail))
     if (session == null)
       return
 

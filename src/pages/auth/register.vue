@@ -19,7 +19,7 @@ async function register() {
 
   loading.value = true
   const fail = (e: ApiError) => {
-    errMsg.value = e.message
+    errMsg.value = e.reason === 'INCORRECT_SESSION' ? '注册会话已失效，请重新提交' : e.message
   }
 
   // 检查用户名是否存在
@@ -41,7 +41,7 @@ async function register() {
   }
 
   // 获取会话令牌
-  const session = await getSession().then(r => unwrap(r, fail))
+  const session = await getSession('SIGNUP').then(r => unwrap(r, fail))
   if (session == null)
     return loading.value = false
 
@@ -50,8 +50,12 @@ async function register() {
   if (signup == null)
     return loading.value = false
 
-  await useUserStore().refetch()
-  router.back()
+  // 注册只返回 uid，登录后才能获取用户资料。
+  useToast().success('注册成功，请登录')
+  if (router.options.history.state.back === '/auth/login')
+    router.back()
+  else
+    await router.replace('/auth/login')
   loading.value = false
 }
 
