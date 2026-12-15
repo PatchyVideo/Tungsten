@@ -12,7 +12,8 @@ async function login() {
   if (loading.value)
     return
 
-  errMsg.value = validate() ?? ''
+  const loginName = username.value.trim()
+  errMsg.value = validate(loginName) ?? ''
   if (errMsg.value)
     return
 
@@ -29,7 +30,7 @@ async function login() {
       return
 
     // keep the full ApiResult so setToken can read the Authorization header
-    const loginResult = await userLogin(username.value, password.value, session)
+    const loginResult = await userLogin(loginName, password.value, session)
     if (!loginResult.ok) {
       fail(loginResult.error)
       return
@@ -51,11 +52,12 @@ async function login() {
 }
 
 /** @returns null if valid, otherwise an error message */
-function validate(): string | null {
-  if (!username.value)
+function validate(value = username.value.trim()): string | null {
+  if (!value)
     return '用户名/邮箱不能为空'
-  if (username.value.length < 2 || username.value.length > 32)
-    return '用户名/邮箱长度在2~32之间'
+  const maxLength = value.includes('@') ? 150 : 32
+  if (value.length < 2 || value.length > maxLength)
+    return `用户名/邮箱长度在2~${maxLength}之间`
   if (!password.value)
     return '密码不能为空'
   if (password.value.length < 6 || password.value.length > 64)

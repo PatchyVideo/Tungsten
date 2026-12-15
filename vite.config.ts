@@ -36,7 +36,8 @@ export default defineConfig(async ({ mode }) => {
     },
     server: {
       proxy: {
-        // 开发时把 /be 反代到后端，使请求同源化，绕开后端 OPTIONS 预检 405 导致的跨域失败
+        // 开发时把 /be 反代到后端，使请求同源化，绕开后端 OPTIONS 预检 405 导致的跨域失败。
+        // 生产环境同样使用 /be，需要部署层的反向代理把 /be 转发到后端。
         '/be': {
           target: 'https://patchyvideo.com',
           changeOrigin: true,

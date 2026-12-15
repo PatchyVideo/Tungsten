@@ -1,10 +1,11 @@
 import { ApolloClient, createHttpLink, InMemoryCache } from '@apollo/client/core'
+import { API_BASE } from '@/apis/request'
 
 // HTTP connection to the API
 const httpLink = createHttpLink({
-  // In dev, requests go through the Vite dev-server proxy (server.proxy in
-  // vite.config.ts) to stay same-origin;
-  uri: import.meta.env.DEV ? '/be/gql/graphql' : 'https://patchyvideo.com/be/gql/graphql',
+  // Requests stay same-origin and are proxied /be in dev (Vite) and in
+  // production (the deployment's reverse proxy).
+  uri: `${API_BASE}/gql/graphql`,
   credentials: 'include',
 })
 

@@ -38,8 +38,10 @@ export function unwrap<T>(result: ApiResult<T>, onError: (error: ApiError) => vo
   return result.data
 }
 
-// /be is proxied by the Vite dev server in dev
-export const API_BASE = import.meta.env.DEV ? '/be' : 'https://patchyvideo.com/be'
+// The backend is exposed under /be. In development it is proxied by Vite
+// (server.proxy in vite.config.ts); in production it must be reverse-proxied
+// by the deployment. Set VITE_API_BASE to use another origin.
+export const API_BASE = (import.meta.env.VITE_API_BASE || '/be').replace(/\/+$/, '')
 const HEADERS = { 'Content-Type': 'application/json' }
 
 /** Send a POST request and normalize the response into ApiResult */
@@ -61,25 +63,31 @@ export async function request<T>(
     return { ok: false, error: { message: API_ERROR_MAP.UNAUTHORISED_OPERATION, reason: 'UNAUTHORISED_OPERATION' } }
   }
 
+  let json: ApiResponse<T> | null = null
+  try {
+    json = await res.json() as ApiResponse<T>
+  }
+  catch {
+    // Non-JSON response (for example an nginx error page); handled below.
+  }
+
+  if (json && res.ok && json.status === 'SUCCEED' && 'data' in json) {
+    return { ok: true, data: json.data, headers: res.headers }
+  }
+
+  const reason = json && 'dataerr' in json ? json.dataerr?.reason : undefined
+
+  if (json?.status === 'FAILED' && 'dataerr' in json) {
+    return { ok: false, error: { message: resolveErrorMessage(reason, `失败：${reason || '未知原因'}`), reason } }
+  }
+
+  if (json?.status === 'ERROR') {
+    return { ok: false, error: { message: resolveErrorMessage(reason, reason || '未知错误'), reason } }
+  }
+
   if (!res.ok) {
     return { ok: false, error: { message: `网络错误：${res.status}` } }
   }
 
-  const json = await res.json() as ApiResponse<T>
-
-  if (json.status === 'SUCCEED' && 'data' in json) {
-    return { ok: true, data: json.data, headers: res.headers }
-  }
-
-  const reason = json.dataerr?.reason
-
-  if (json.status === 'FAILED' && 'dataerr' in json) {
-    return { ok: false, error: { message: resolveErrorMessage(reason, `失败：${reason || '未知原因'}`), reason } }
-  }
-
-  if (json.status === 'ERROR') {
-    return { ok: false, error: { message: resolveErrorMessage(reason, reason || '未知错误'), reason } }
-  }
-
-  return { ok: false, error: { message: `请求错误：${json.status}` } }
+  return { ok: false, error: { message: json ? `请求错误：${json.status}` : '响应解析失败' } }
 }
