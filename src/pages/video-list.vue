@@ -10,36 +10,12 @@ interface QueryParams {
   qtype: 'tag' | 'text'
   q: string
 }
-const limit = ref(Number(route.query.limit) || 20)
-const page = ref(Number(route.query.page) || 1)
-const offset = computed(() => (page.value - 1) * limit.value)
-const order = ref<'latest' | 'oldest' | 'video_latest' | 'video_oldest' | 'last_modified'>('latest')
-const qtype = ref<'tag' | 'text'>('tag')
-const q = ref<string>('')
-
-function getQueryVariables() {
-  return {
-    offset: offset.value,
-    limit: limit.value,
-    query: q.value,
-    qtype: qtype.value,
-    order: order.value,
-    hidePlaceholder: true,
-  }
-}
-
-// Watch for changes in the limit and update the URL
-watch(page, () => {
-  router.replace({
-    query: {
-      ...route.query,
-      page: page.value,
-    },
-  })
-})
+const limit = computed(() => Number(route.query.limit) || 20)
+const page = computed(() => Number(route.query.page) || 1)
+const filters = ref<QueryParams>()
 
 // ================ video request ================
-const { load, loading, result } = useLazyQuery<Query>(gql`
+const { loading, result } = useQuery<Query>(gql`
   query ($offset: Int!, $limit: Int!, $query: String!, $qtype: String, $order: String!, $hidePlaceholder: Boolean!) {
     listVideo(para: {
       offset: $offset
@@ -66,27 +42,24 @@ const { load, loading, result } = useLazyQuery<Query>(gql`
       }
     }
   }
-`, getQueryVariables(), {
+`, () => ({
+  offset: (page.value - 1) * limit.value,
+  limit: limit.value,
+  query: filters.value?.q ?? '',
+  qtype: filters.value?.qtype ?? 'tag',
+  order: filters.value?.order ?? 'latest',
+  hidePlaceholder: true,
+}), () => ({
+  enabled: !!filters.value,
   fetchPolicy: 'network-only',
   notifyOnNetworkStatusChange: true,
-})
-
-function fetchVideos() {
-  load(null, getQueryVariables())
-}
+}))
 
 function updatePage(pageNum: number) {
-  page.value = pageNum
+  router.push({ query: { ...route.query, page: pageNum } })
   backTop()
-  fetchVideos()
 }
-function handleQChange(query: QueryParams) {
-  page.value = 1
-  order.value = query.order
-  qtype.value = query.qtype
-  q.value = query.q
-  fetchVideos()
-}
+
 /** videolist */
 const videos = computed<null[] | globalThis.schema.Video[]>(() => result.value?.listVideo.videos ?? Array.from<null>({ length: limit.value }).fill(null))
 
@@ -105,7 +78,7 @@ watch(loading, () => {
 
 <template>
   <div class="mx-auto max-w-7xl dark:text-gray-400">
-    <AdvancedSearch @q-change="handleQChange">
+    <AdvancedSearch @q-change="filters = $event">
       <h1 class="m-0">
         视频列表
       </h1>

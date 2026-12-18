@@ -1,34 +1,13 @@
 <script setup lang="ts">
-import { useRouteQuery } from '@vueuse/router'
+const props = defineProps<{
+  query: string
+  page: number
+  limit: number
+  order: string
+}>()
+defineEmits<{ page: [value: number] }>()
 
-const { site } = defineProps<{ site: number }>()
-
-type OrderType = 'latest' | 'oldest' | 'video_latest' | 'video_oldest' | 'last_modified'
-
-const limit = useRouteQuery('limit', 20, { transform: Number })
-const page = useRouteQuery<number, number>('page', 1, { transform: Number })
-const order = useRouteQuery<OrderType>('o', 'last_modified')
-const qtype = ref<'tag' | 'text'>('tag')
-const q = useRouteQuery('q', '')
-
-function getQueryVariables() {
-  const siteList = [
-    '', // 全部站点
-    ' ANY(site:bili site:acfun site:zcool)', // 国内网站
-    ' ANY(site:nico site:ytb site:twitter site:ipfs)', // 国外网站
-  ]
-
-  return {
-    offset: (page.value - 1) * limit.value,
-    limit: limit.value,
-    query: q.value + siteList[site],
-    qtype: qtype.value,
-    order: order.value,
-  }
-}
-
-// =============== Query ===============
-const { load, loading, result } = useLazyQuery<Query>(gql`
+const { result, loading, error, refetch } = useQuery<Query>(gql`
   query ($offset: Int!, $limit: Int!, $query: String!, $qtype: String, $order: String!) {
     listVideo(para: {
       offset: $offset
@@ -54,26 +33,18 @@ const { load, loading, result } = useLazyQuery<Query>(gql`
       }
     }
   }
-`, getQueryVariables(), {
+`, () => ({
+  offset: (props.page - 1) * props.limit,
+  limit: props.limit,
+  query: props.query,
+  order: props.order,
+  qtype: 'tag',
+}), {
   fetchPolicy: 'network-only',
   notifyOnNetworkStatusChange: true,
 })
 
-function fetchVideos() {
-  load(null, getQueryVariables())
-}
-
-function updatePage(pageNum: number) {
-  page.value = pageNum
-  backTop()
-  fetchVideos()
-}
-
-fetchVideos()
-
-/** videolist */
-const videos = computed<null[] | globalThis.schema.Video[]>(() => result.value?.listVideo.videos ?? Array.from<null>({ length: limit.value }).fill(null))
-
+const count = computed(() => result.value?.listVideo.count ?? 0)
 // ================ loading event ================
 watch(loading, () => {
   if (loading.value) {
@@ -85,41 +56,45 @@ watch(loading, () => {
       NProgress.done()
   }
 })
-// ================ watch query change ================
-watch([q, order, () => site], () => {
-  page.value = 1
-  fetchVideos()
-})
-watch(page, () => {
-  updatePage(page.value)
+onUnmounted(() => {
+  if (loading.value)
+    NProgress.done()
 })
 </script>
 
 <template>
-  <div>
-    <div v-if="!loading" class="text-sm text-gray-500">
-      共 {{ result?.listVideo.count }} 个视频
-    </div>
+  <div aria-live="polite">
     <div v-if="loading">
       少女祈祷中...
     </div>
-    <div class="flex flex-wrap justify-center -mx-2 md:justify-start">
-      <VideoCard
-        v-for="(video, index) in videos"
-        :key="video ? video.id : index"
-        :min-width="0"
-        :video="video"
-        class="m-2 w-[calc(50%-1rem)] md:w-[calc(20%-1rem)]"
-      />
+    <div v-else-if="error">
+      搜索失败，请检查关键词或稍后重试。
+      <button type="button" @click="refetch()">
+        重试
+      </button>
     </div>
-
-    <Pagination
-      :current-page="page"
-      :total="Math.ceil((result?.listVideo.count || 0) / limit)"
-      @update-current-page="updatePage"
-    />
+    <div v-else-if="!count">
+      没有找到匹配的视频，请更换关键词或调整筛选条件。
+    </div>
+    <template v-else>
+      <div class="text-sm text-gray-500">
+        共 {{ count }} 个视频
+      </div>
+      <div class="flex flex-wrap justify-center -mx-2 md:justify-start">
+        <VideoCard
+          v-for="video in result?.listVideo.videos"
+          :key="video.id"
+          :min-width="0"
+          :video="video"
+          class="m-2 w-[calc(50%-1rem)] md:w-[calc(20%-1rem)]"
+        />
+      </div>
+      <Pagination
+        v-if="count > limit"
+        :current-page="page"
+        :total="Math.ceil(count / limit)"
+        @update-current-page="$emit('page', $event)"
+      />
+    </template>
   </div>
 </template>
-
-<style scoped>
-</style>

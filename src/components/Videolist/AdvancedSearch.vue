@@ -120,7 +120,7 @@ watch(excludeAutotagedVideos, (v) => {
 })
 
 // ================ apply filter ================
-function applyFilters(r: boolean = true) {
+function emitFilters() {
   const ikey = includeKeywords.value.length ? ` ${includeKeywords.value.join(' ')}` : ''
   const excludedTags = [...excludeKeywords.value]
   if (excludeAutotagedVideos.value)
@@ -129,7 +129,7 @@ function applyFilters(r: boolean = true) {
     excludedTags.push('Deleted_Video')
   const ekey = excludedTags.length ? ` NOT ${[...new Set(excludedTags)].join(' NOT ')}` : ''
   const siteStr = !site.value.includes('') ? ` ANY(site:${site.value.join(' site:')})` : ''
-  const dateStr = date.value.length ? ` date:>=${date.value[0].toISOString().split('T')[0]} date:<=${date.value[1].toISOString().split('T')[0]}` : ''
+  const dateStr = date.value?.[0] && date.value[1] ? ` date:>=${date.value[0].toISOString().split('T')[0]} date:<=${date.value[1].toISOString().split('T')[0]}` : ''
   const tagStr = tagSelect.value.value !== '0' ? ` tags:${tagSelect.value.con}${tagNum.value}` : ''
   const onlyShowAutotagedVideosStr = onlyShowAutotagedVideos.value ? ' Auto_tagged' : ''
   const q = ikey + ekey + siteStr + dateStr + tagStr + onlyShowAutotagedVideosStr
@@ -138,15 +138,15 @@ function applyFilters(r: boolean = true) {
     qtype: qtype.value,
     q,
   })
+}
 
-  if (!r)
-    return
-
-  router.replace({
+function applyFilters() {
+  router.push({
     query: {
       ...route.query,
+      page: undefined,
       order: order.value,
-      date: date.value.map(d => d.toISOString()),
+      date: date.value?.[0] && date.value[1] ? date.value.map(d => d.toISOString()) : undefined,
       site: site.value,
       qtype: qtype.value,
       ik: includeKeywords.value,
@@ -163,7 +163,8 @@ function applyFilters(r: boolean = true) {
 function init() {
   // set default values
   order.value = (route.query.order as OrderType) || 'latest'
-  date.value = (route.query.date as string[])?.map(item => new Date(item)) || []
+  const range = normalizeStringArray(route.query.date).map(item => new Date(item))
+  date.value = range.length === 2 && range.every(d => Number.isFinite(d.getTime())) ? range : []
   site.value = toArray<SiteType>(route.query.site, siteList.map(item => item.value), '')
   qtype.value = (route.query.qtype as any) || 'tag'
   includeKeywords.value = normalizeStringArray(route.query.ik)
@@ -175,7 +176,7 @@ function init() {
   excludeAutotagedVideos.value = (route.query.ea as string) === '1'
   excludeDeletedVideos.value = (route.query.ed as string) === '1'
 
-  applyFilters(false)
+  emitFilters()
 }
 
 function resetFilters() {
@@ -192,7 +193,7 @@ function resetFilters() {
   excludeDeletedVideos.value = false
 }
 
-init()
+watch(() => route.query, init, { immediate: true })
 </script>
 
 <template>
@@ -307,7 +308,7 @@ init()
 
         <div class="flex items-center gap-2">
           <div class="m-b-1 dark:text-gray-300">
-            排除自动标注的视频 (Auto_tagged):
+            排除自动标注的视频:
           </div>
           <HSwitch
             v-model="excludeAutotagedVideos"
@@ -323,7 +324,7 @@ init()
 
         <div class="flex items-center gap-2">
           <div class="m-b-1 dark:text-gray-300">
-            排除已失效的视频 (Deleted_Video):
+            排除已失效的视频:
           </div>
           <HSwitch
             v-model="excludeDeletedVideos"
