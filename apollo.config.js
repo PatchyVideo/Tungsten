@@ -2,7 +2,7 @@ export default {
   client: {
     service: {
       name: 'PatchyVideo GraphQL API (local)',
-      localSchemaFile: './src/graphql/dist/schema.graphql',
+      localSchemaFile: './src/graphql/schema.graphql',
     },
     // Files processed by the extension
     includes: ['./**/*.{graphql,js,ts,jsx,tsx,vue}'],

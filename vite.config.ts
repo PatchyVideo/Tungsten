@@ -18,7 +18,7 @@ export default defineConfig(async ({ mode }) => {
     isDev: mode !== 'production',
     isProd: mode === 'production',
     version,
-    gitLatest: (await simpleGit().log({ maxCount: 1 })).latest || { hash: 'unknown', date: new Date().toISOString() },
+    commitHash: await simpleGit().revparse('HEAD').catch(() => 'unknown'),
     date: new Date(),
   }
 
@@ -31,7 +31,7 @@ export default defineConfig(async ({ mode }) => {
     define: {
       '__DEV__': JSON.stringify(mode !== 'production'),
       'import.meta.env.VITE_APP_VERSION': JSON.stringify(version),
-      'import.meta.env.VITE_COMMIT_HASH': JSON.stringify(data.gitLatest.hash),
+      'import.meta.env.VITE_COMMIT_HASH': JSON.stringify(data.commitHash),
       'import.meta.env.VITE_APP_BUILDTIME': JSON.stringify(data.date.toISOString()),
     },
     server: {

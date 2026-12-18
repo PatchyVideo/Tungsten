@@ -2,7 +2,7 @@ import type { CodegenConfig } from '@graphql-codegen/cli'
 
 const config: CodegenConfig = {
   overwrite: true,
-  schema: 'https://patchyvideo.com/be/gql/graphql',
+  schema: './src/graphql/schema.graphql',
   generates: {
     './src/graphql/dist/types.ts': {
       plugins: [
@@ -22,11 +22,6 @@ const config: CodegenConfig = {
     './src/graphql/dist/graphql.fragment.ts': {
       plugins: [
         'fragment-matcher',
-      ],
-    },
-    './src/graphql/dist/schema.graphql': {
-      plugins: [
-        'schema-ast',
       ],
     },
   },

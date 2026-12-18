@@ -3,18 +3,23 @@
   "type": "module",
   "version": "0.0.1",
   "private": true,
+  "packageManager": "pnpm@11.5.2",
   "contributors": [
     "Chino Mocha",
     "Lurantis",
     "orangeawa"
   ],
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "dev": "pnpm run codegen && vite",
+    "build": "pnpm run codegen && vite build && vue-tsc -b",
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "codegen": "graphql-codegen --config ./src/graphql/codegen.ts"
+    "codegen": "graphql-codegen --config ./src/graphql/codegen.ts",
+    "codegen:refresh": "graphql-codegen --config ./src/graphql/refresh.ts && pnpm run codegen"
   },
   "dependencies": {
     "@apollo/client": "^3.14.1",

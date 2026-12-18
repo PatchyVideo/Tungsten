@@ -1,0 +1,915 @@
+"""required parameters for adding an alias"""
+input AddAliasParameters {
+  """New Tag"""
+  newTag: String!
+
+  """Tag"""
+  tag: String!
+}
+
+"""required parameters for adding a tag language"""
+input AddTagLanguageParameters {
+  """Language"""
+  language: String!
+
+  """New Tag"""
+  newTag: String!
+
+  """Tag"""
+  tag: String!
+}
+
+"""required parameters for adding a tag"""
+input AddTagParameters {
+  """Category"""
+  category: String!
+
+  """Language"""
+  language: String!
+
+  """Tag"""
+  tag: String!
+}
+
+type Author {
+  avatar: String!
+  commonTagids: [Int!]!
+  commonTags: [TagObject!]!
+  desc: String!
+  id: ObjectId!
+  pvUser: User
+  tagname: String!
+  type: String!
+  urls: [String!]!
+  userSpaceIds: [String!]!
+}
+
+"""AuthorTagObject"""
+type AuthorTagObject implements TagObject {
+  alias: [String!]!
+  author: Author
+  authorRole: String!
+  category: TagCategoryEnum!
+  count: Int!
+  id: ObjectId!
+  isAuthor: Boolean!
+  languages: [MultilingualMapping!]!
+  meta: Meta!
+  tagid: Int!
+}
+
+"""base NotificationObject"""
+type BaseNotificationObject implements NotificationObject {
+  id: ObjectId!
+  read: Boolean!
+  time: UtcDateTime!
+  type: String!
+}
+
+"""BatchPostVideo data"""
+input BatchPostVideoRequestData {
+  """If we should treat videos as copies to each other"""
+  asCopies: Boolean
+
+  """Reference to another copy, in video ObjectId format"""
+  copy: String
+
+  """Playlist ID if you want to add this video to a playlist"""
+  pid: String
+
+  """
+  Rank of video in the playlist you are inserting into, default to last position
+  """
+  rank: Int
+
+  """
+  Type of repost, one of 'official', 'official_repost', 'authorized_translation', 'authorized_repost', 'translation', 'repost', 'unknown'
+  """
+  repostType: String
+
+  """Video tags"""
+  tags: [String!]!
+
+  """Video URLs"""
+  videos: [String!]!
+}
+
+type BatchPostVideoResult {
+  taskIds: String!
+}
+
+type Comment {
+  children: [Comment!]
+  content: String
+  deleted: Boolean!
+  downvotes: Int!
+  edited: Boolean!
+  hidden: Boolean!
+  id: ObjectId!
+  meta: Meta!
+  parent: ObjectId
+  pinned: Boolean!
+  thread: Thread
+  upvotes: Int!
+}
+
+enum CommentType {
+  PLAYLIST
+  VIDEO
+}
+
+"""DateTime"""
+scalar DateTimeUtc
+
+"""required parameters for editing a comment"""
+input EditCommentParameters {
+  """Target comment_id (ObjectId)"""
+  cid: String!
+
+  """To filter or not"""
+  filter: Boolean!
+
+  """Content"""
+  text: String!
+}
+
+"""editVideoTagIds required parameters"""
+input EditVideoTagIdsParameters {
+  """One of 'replace', 'append', 'remove'"""
+  editBehaviour: String!
+
+  """
+  Behaviour if a tag does not exist, one of 'ignore', 'error', default 'ignore'
+  """
+  notFoundBehaviour: String
+
+  """Tags"""
+  tags: [Int!]!
+
+  """User language used for adding tags, default is 'ENG'"""
+  userLanguage: String
+
+  """Video ID"""
+  videoId: String!
+}
+
+"""editVideoTags required parameters"""
+input EditVideoTagsParameters {
+  """One of 'replace', 'append', 'remove'"""
+  editBehaviour: String!
+
+  """
+  Behaviour if a tag does not exist, one of 'ignore', 'error', 'append', default 'ignore'
+  """
+  notFoundBehaviour: String
+
+  """Tags"""
+  tags: [String!]!
+
+  """User language used for adding tags, default is 'ENG'"""
+  userLanguage: String
+
+  """Video ID"""
+  videoId: String!
+}
+
+type EmptyJSON {
+  """Always not present"""
+  empty: Int
+}
+
+"""getTagsBatch required parameters"""
+input GetAuthorParameters {
+  """Tag ID"""
+  tagid: Int!
+}
+
+"""required parameters for get playlist"""
+input GetPlaylistParameters {
+  """ID of playlist"""
+  pid: String!
+}
+
+"""GetPopularTags parameters"""
+input GetPopularTagsParameters {
+  count: Int
+
+  """Language, default 'ENG'"""
+  lang: String
+}
+
+type GetPopularTagsResult {
+  popularTags: [TagWithPopularity!]
+}
+
+"""required parameters for get user"""
+input GetRatingParameters {
+  """ID of playlist"""
+  pid: String
+
+  """ID of video"""
+  vid: String
+}
+
+"""GetRelatedVideo required parameters"""
+input GetRelatedVideoParameters {
+  sortTitle: Boolean
+  topK: Int
+  vid: String!
+}
+
+"""getTagsBatch required parameters"""
+input GetTagObjectsBatchParameters {
+  """Tag IDs"""
+  tagid: [Int!]!
+}
+
+"""required parameters for viewing a thread"""
+input GetThreadParameters {
+  """ID of thread"""
+  threadId: String!
+}
+
+"""required parameters for get user"""
+input GetUserParameters {
+  """ID of user"""
+  uid: String!
+}
+
+"""listVideo required parameters"""
+input GetVideoParameters {
+  """Language"""
+  lang: String!
+
+  """Video ID"""
+  vid: String!
+}
+
+type LeaderboardResult {
+  items: [LeaderboardResultItem!]!
+}
+
+type LeaderboardResultItem {
+  count: Int!
+  user: User!
+}
+
+"""listAdjacentVideos required parameters"""
+input ListAdjacentVideosParameters {
+  """k"""
+  k: Int
+
+  """Playlist ID"""
+  pid: String!
+
+  """Rank to find against"""
+  rank: Int
+  vid: String
+}
+
+"""list notifications result"""
+type ListNotificationGQLResult {
+  count: Int!
+  countAll: Int!
+  countUnread: Int!
+  notes: [NotificationObject!]!
+  pageCount: Int
+}
+
+"""list notifications required parameters"""
+input ListNotificationParameters {
+  limit: Int
+
+  """Whether or not to list all notifications, default only list unread"""
+  listAll: Boolean
+
+  """
+  Type of notification to list, one of 'all', 'forum_reply', 'comment_reply', 'system_message', 'dm', 'post_result', default is 'all'
+  """
+  noteType: String
+  offset: Int
+}
+
+"""listPlaylist required parameters"""
+input ListPlaylistParameters {
+  additionalConstraint: String
+
+  """Num of item in a page"""
+  limit: Int
+
+  """Offset (start from 0)"""
+  offset: Int
+
+  """List order, one of 'latest', 'oldest', 'last_modified'"""
+  order: String
+
+  """Query"""
+  query: String
+}
+
+type ListPlaylistResult {
+  count: Int!
+  pageCount: Int!
+  playlists: [Playlist!]!
+}
+
+"""list subscripted videos required parameters"""
+input ListSubscriptionVideosParameters {
+  additionalConstraint: String
+
+  """If true, no placeholder items will be shown"""
+  hidePlaceholder: Boolean
+
+  """User language"""
+  lang: String
+
+  """Num of item in a page"""
+  limit: Int
+
+  """Offset (start from 0)"""
+  offset: Int
+
+  """
+  List order, one of 'latest', 'oldest', 'video_latest', 'video_oldest', 'last_modified'
+  """
+  order: String
+
+  """Visible subscriptions, list of obejctid"""
+  visible: [String!]
+}
+
+type ListSubscriptionVideosResult {
+  count: Int!
+  relatedTags: [TagObject!]
+
+  """Return subscriptions used"""
+  subscriptions: [PVSubscription!]!
+  videos: [Video!]!
+}
+
+"""required parameters for listing tags"""
+input ListTagParameters {
+  """Category"""
+  category: String
+  limit: Int
+  offset: Int
+
+  """Order, one of 'latest', 'oldest', 'count', 'count_inv'"""
+  order: String
+
+  """Query"""
+  query: String
+
+  """
+  Use regex for query if exists and true, otherwise wildcard query will be used
+  """
+  queryRegex: Boolean
+}
+
+type ListTagsResult {
+  count: Int!
+  pageCount: Int!
+  tags: [TagObject!]!
+}
+
+"""list unread notifications count result"""
+type ListUnreadNotificationCountGQLResult {
+  list: [ListUnreadNotificationCountGQLResultItem!]!
+}
+
+"""list unread notifications count result item"""
+type ListUnreadNotificationCountGQLResultItem {
+  """Number of unread note messages of this type"""
+  count: Int!
+
+  """Note message type"""
+  msgtype: String!
+}
+
+"""listVideo required parameters"""
+input ListVideoParameters {
+  additionalConstraint: String
+
+  """If true, no placeholder items will be shown"""
+  hidePlaceholder: Boolean
+
+  """Add tags_readable field to every result item"""
+  humanReadableTag: Boolean
+
+  """User language"""
+  lang: String
+
+  """Num of item in a page"""
+  limit: Int
+
+  """Offset (start from 0)"""
+  offset: Int
+
+  """
+  List order, one of 'latest', 'oldest', 'video_latest', 'video_oldest', 'last_modified'
+  """
+  order: String
+
+  """Query type, one of tag, text"""
+  qtype: String
+
+  """Query"""
+  query: String
+}
+
+type ListVideoResult {
+  count: Int!
+  pageCount: Int!
+  popularTags: [TagWithPopularity!]
+  relatedTags: [TagObject!]
+
+  """Time used to complete this query in ms"""
+  timeUsedMs: Int!
+  videos: [Video!]!
+}
+
+"""mark notifications read parameters"""
+input MarkNotificationsReadParameters {
+  """Whether to mark all as read or not"""
+  markAll: Boolean
+
+  """
+  List of note IDs to mark as read, if present then `mark_all` shall not be set
+  """
+  noteIds: [String!]
+
+  """
+  Specify a type of note to mark all as read, only applicable when `mark_all` is set
+  """
+  noteType: String
+}
+
+"""required parameters for merging tags"""
+input MergeTagParameters {
+  """Tag dst"""
+  tagDst: String!
+
+  """Tag src"""
+  tagSrc: String!
+}
+
+type Meta {
+  createdAt: UtcDateTime!
+  createdBy: User
+  modifiedAt: UtcDateTime
+  modifiedBy: User
+}
+
+"""MultilingualMapping"""
+type MultilingualMapping {
+  lang: String!
+  value: String!
+}
+
+type Mutation {
+  addAlias(para: AddAliasParameters!): Boolean!
+  addTag(para: AddTagParameters!): Boolean!
+  addTagLanguage(para: AddTagLanguageParameters!): Boolean!
+  apiVersion: String!
+  associateWithPvUser(para: PvUserAssociationParameters!): Boolean!
+  batchPostVideo(para: BatchPostVideoRequestData!): BatchPostVideoResult!
+  delComment(cid: String!): Boolean!
+  disassociateWithPvUser(para: PvUserAssociationParameters!): Boolean!
+  editComment(para: EditCommentParameters!): Boolean!
+  editVideoTagIds(para: EditVideoTagIdsParameters!): [TagObject!]!
+  editVideoTags(para: EditVideoTagsParameters!): [TagObject!]!
+  hideComment(cid: String!): Boolean!
+  markAsRead(para: MarkNotificationsReadParameters!): EmptyJSON!
+  mergeTag(para: MergeTagParameters!): Boolean!
+  pinComment(cid: String!, pin: Boolean!): Boolean!
+  postComment(para: PostCommentParameters!): PostCommentResponse!
+  postReply(para: PostReplyParameters!): Boolean!
+  postVideo(para: PostVideoRequestData!): PostVideoResult!
+  removeAlias(para: RemoveAliasParameters!): Boolean!
+  removeTag(para: RemoveTagParameters!): Boolean!
+  renameAlias(para: RenameAliasParameters!): Boolean!
+  renameTag(para: RenameTagParameters!): Boolean!
+  sendDM(para: SendDmParameters!): EmptyJSON!
+  serverDate: DateTimeUtc!
+  setVideoClearence(para: SetVideoClearenceParameters!): Int!
+  transferCategory(para: TransferCategoryParameters!): Boolean!
+}
+
+interface NotificationObject {
+  id: ObjectId!
+
+  """If this notification has been read"""
+  read: Boolean!
+  time: UtcDateTime!
+  type: String!
+}
+
+"""ObjectId"""
+scalar ObjectId
+
+type PVSubscription {
+  id: ObjectId!
+  meta: Meta!
+
+  """Name of this query"""
+  name: String
+
+  """Query"""
+  query: String!
+
+  """Query type, one of 'tag', 'text'"""
+  queryType: String!
+}
+
+type Playlist {
+  clearence: Int!
+  commentThread: Thread
+
+  """If current user can edit this playlist"""
+  editable: Boolean
+  id: ObjectId!
+
+  """Playlist metadata"""
+  item: PlaylistMeta!
+
+  """Metadata (created_at etc.)"""
+  meta: Meta!
+
+  """If current user can edit or delete this playlist"""
+  owner: Boolean
+  rating: Rating
+  tagByCategory(lang: String): [TagCategoryItem!]!
+  tagIds: [Int!]!
+  tags: [TagObject!]!
+  videos(limit: Int, offset: Int): [Video!]!
+}
+
+type PlaylistContentForVideo {
+  """List previous and next K videos"""
+  adjacentVideos(k: Int): [VideoRank!]!
+  id: ObjectId!
+
+  """Playlist's metadata"""
+  meta: PlaylistMeta!
+
+  """Next video"""
+  next(lang: String!): Video
+
+  """Get the actual playlist"""
+  playlist: Playlist!
+
+  """Previous video"""
+  prev(lang: String!): Video
+
+  """Video's position in playlist"""
+  rank: Int!
+}
+
+type PlaylistMeta {
+  count: Int!
+  cover: String!
+  desc: String!
+  private: Boolean!
+  privateEdit: Boolean!
+  title: String!
+}
+
+"""required parameters posting a comment"""
+input PostCommentParameters {
+  """Type of comment"""
+  commentType: CommentType!
+
+  """Content"""
+  content: String!
+
+  """To filter or not"""
+  filter: Boolean!
+
+  """Target vid, pid or comment_id (ObjectId)"""
+  targetId: String!
+}
+
+type PostCommentResponse {
+  commentId: ObjectId!
+  thread: Thread!
+}
+
+"""required parameters for posting a reply"""
+input PostReplyParameters {
+  """To filter or not"""
+  filter: Boolean!
+
+  """Target comment_id (ObjectId)"""
+  replyTo: String!
+
+  """Content"""
+  text: String!
+}
+
+"""PostVideo data"""
+input PostVideoRequestData {
+  """Reference to another copy, in video ObjectId format"""
+  copy: String
+
+  """Playlist ID if you want to add this video to a playlist"""
+  pid: String
+
+  """
+  Rank of video in the playlist you are inserting into, default to last position
+  """
+  rank: Int
+
+  """
+  Type of repost, one of 'official', 'official_repost', 'authorized_translation', 'authorized_repost', 'translation', 'repost', 'unknown'
+  """
+  repostType: String
+
+  """
+  Behaviour of tags if this video already exists, one of 'merge', 'keep_existing', default 'merge'
+  """
+  tagMergeBehaviour: String
+
+  """Video tags"""
+  tags: [String!]!
+
+  """Video URL"""
+  url: String!
+}
+
+type PostVideoResult {
+  taskId: String!
+}
+
+"""getTagsBatch required parameters"""
+input PvUserAssociationParameters {
+  """Tag ID"""
+  tagid: Int!
+
+  """PatchyVideo User ID"""
+  uid: String!
+}
+
+type Query {
+  apiVersion: String!
+  getAuthor(para: GetAuthorParameters!): Author!
+  getLeaderboard(hrs: Int!, k: Int!): LeaderboardResult!
+  getPlaylist(para: GetPlaylistParameters!): Playlist!
+  getPopularTags(para: GetPopularTagsParameters!): GetPopularTagsResult!
+  getRating(para: GetRatingParameters!): Rating
+  getRawTagHistory(limit: Int!, offset: Int!): RawTagHistoryResult!
+  getRelatedVideo(para: GetRelatedVideoParameters!): [Video!]!
+  getStats: Stats!
+  getTagObjects(para: GetTagObjectsBatchParameters!): [TagObject!]!
+  getThread(para: GetThreadParameters!): Thread!
+  getUser(para: GetUserParameters!): User!
+  getVideo(para: GetVideoParameters!): Video!
+  listAdjacentVideos(para: ListAdjacentVideosParameters!): [VideoRank!]!
+  listNotifications(para: ListNotificationParameters!): ListNotificationGQLResult!
+  listPlaylist(para: ListPlaylistParameters!): ListPlaylistResult!
+  listSubscriptionVideos(para: ListSubscriptionVideosParameters!): ListSubscriptionVideosResult!
+  listSubscriptionVideosRandomized(para: ListSubscriptionVideosParameters!): ListSubscriptionVideosResult!
+  listSubscriptions: [PVSubscription!]!
+  listTagObjects(para: ListTagParameters!): ListTagsResult!
+  listUnreadNotificationsCount: ListUnreadNotificationCountGQLResult!
+  listVideo(para: ListVideoParameters!): ListVideoResult!
+  whoami: String!
+}
+
+type Rating {
+  totalRating: Int!
+  totalUser: Int!
+  userRating: Int
+}
+
+type RawTagHistoryItem {
+  addedTags: [TagObject!]!
+  removedTags: [TagObject!]!
+  time: UtcDateTime!
+  user: User!
+  video: Video!
+}
+
+type RawTagHistoryResult {
+  items: [RawTagHistoryItem!]!
+}
+
+"""RegularTagObject"""
+type RegularTagObject implements TagObject {
+  alias: [String!]!
+  category: TagCategoryEnum!
+  count: Int!
+  id: ObjectId!
+  isAuthor: Boolean!
+  languages: [MultilingualMapping!]!
+  meta: Meta!
+  tagid: Int!
+}
+
+"""required parameters for removing an alias"""
+input RemoveAliasParameters {
+  """Alias"""
+  alias: String!
+}
+
+"""required parameters for removing a tag"""
+input RemoveTagParameters {
+  """Tag"""
+  tag: String!
+}
+
+"""required parameters for renaming an alias"""
+input RenameAliasParameters {
+  """New Tag"""
+  newTag: String!
+
+  """Tag"""
+  tag: String!
+}
+
+"""required parameters for renaming a tag"""
+input RenameTagParameters {
+  """Language"""
+  language: String!
+
+  """New Tag"""
+  newTag: String!
+
+  """Tag"""
+  tag: String!
+}
+
+"""NotificationObject for reply"""
+type ReplyNotificationObject implements NotificationObject {
+  """Comment ID"""
+  cid: ObjectId!
+  content: String!
+  id: ObjectId!
+  read: Boolean!
+  repliedBy: User!
+
+  """Link to thread"""
+  repliedObj: ObjectId!
+
+  """One of 'forum', 'video', 'playlist'"""
+  repliedType: String!
+  time: UtcDateTime!
+  type: String!
+}
+
+"""send DM parameters"""
+input SendDmParameters {
+  """Content"""
+  content: String!
+
+  """Target user's uid"""
+  dstUser: String!
+}
+
+"""SetVideoClearence required parameters"""
+input SetVideoClearenceParameters {
+  """Clearence, one of 0, 1, 2, 3, default is 0"""
+  clearence: Int
+
+  """Video ID"""
+  vid: String!
+}
+
+type Stats {
+  topTags: [TagWithPopularity!]
+
+  """Num of users"""
+  users: Int!
+}
+
+type Subscription {
+  apiVersion: String!
+  serverDate: DateTimeUtc!
+}
+
+"""system NotificationObject"""
+type SystemNotificationObject implements NotificationObject {
+  content: String!
+  id: ObjectId!
+  read: Boolean!
+  relatedLink: String
+  time: UtcDateTime!
+  title: String!
+  type: String!
+}
+
+enum TagCategoryEnum {
+  AUTHOR
+  CHARACTER
+  COPYRIGHT
+  GENERAL
+  LANGUAGE
+  META
+  SOUNDTRACK
+}
+
+"""TagCategoryItem"""
+type TagCategoryItem {
+  key: TagCategoryEnum!
+  value: [String!]!
+}
+
+interface TagObject {
+  alias: [String!]!
+  category: TagCategoryEnum!
+  count: Int!
+  id: ObjectId!
+  isAuthor: Boolean!
+  languages: [MultilingualMapping!]!
+  meta: Meta!
+  tagid: Int!
+}
+
+"""Tag with popularity"""
+type TagWithPopularity {
+  popluarity: Int!
+  tag: TagObject!
+}
+
+type Thread {
+  comments: [Comment!]
+
+  """
+  Number of comment in this thread, includes deleted ones but not replies
+  """
+  count: Int!
+  id: ObjectId!
+
+  """
+  Owner of this thread, for video/playlist the owner is the whoever created the video/playlist
+  """
+  owner: User!
+
+  """One of 'video', 'playlist', 'user', 'forum'"""
+  threadType: String!
+}
+
+"""required parameters for transfer tag category"""
+input TransferCategoryParameters {
+  """Category"""
+  category: String!
+
+  """Tag"""
+  tag: String!
+}
+
+type User {
+  bindQq: Boolean
+  desc: String!
+  email: String
+  gravatar: String
+  id: ObjectId!
+  image: String!
+  linkedTagidObject: TagObject
+  meta: Meta!
+  username: String!
+}
+
+"""UtcDateTime"""
+scalar UtcDateTime
+
+type Video {
+  clearence: Int!
+  commentThread: Thread
+  copies(lang: String!): [Video!]!
+  id: ObjectId!
+  item: VideoItem!
+  meta: Meta!
+  playlists(lang: String!): [PlaylistContentForVideo!]!
+  rating: Rating
+  relatedVideos(sortTitle: Boolean, topK: Int): [Video!]!
+  tagByCategory(lang: String!): [TagCategoryItem!]!
+  tagCount: Int!
+  tagIds: [Int!]!
+  tags: [TagObject!]!
+  tagsReadable: [String!]
+}
+
+type VideoItem {
+  cid: String
+  coverImage: String!
+  desc: String!
+  partName: String
+  placeholder: Boolean
+  rating: Float!
+  repostType: String!
+  site: String!
+  thumbnailUrl: String!
+  title: String!
+  uniqueId: String!
+  uploadTime: UtcDateTime!
+  url: String!
+  userSpaceUrls: [String!]
+  utags: [String!]!
+  views: Int!
+}
+
+"""VideoRank"""
+type VideoRank {
+  rank: Int!
+  video: Video!
+}
