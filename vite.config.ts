@@ -1,6 +1,6 @@
 import path from 'node:path'
 import vue from '@vitejs/plugin-vue'
-import simpleGit from 'simple-git'
+import { simpleGit } from 'simple-git'
 import UnoCSS from 'unocss/vite'
 import AutoImport from 'unplugin-auto-import/vite'
 import { HeadlessUiResolver } from 'unplugin-vue-components/resolvers'
@@ -9,7 +9,7 @@ import { defineConfig } from 'vite'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { VueRouterAutoImports } from 'vue-router/unplugin'
 import VueRouter from 'vue-router/vite'
-import { version } from './package.json'
+import pkg from './package.json' with { type: 'json' }
 
 // https://vite.dev/config/
 export default defineConfig(async ({ mode }) => {
@@ -17,7 +17,7 @@ export default defineConfig(async ({ mode }) => {
     mode,
     isDev: mode !== 'production',
     isProd: mode === 'production',
-    version,
+    version: pkg.version,
     commitHash: await simpleGit().revparse('HEAD').catch(() => 'unknown'),
     date: new Date(),
   }
@@ -25,12 +25,12 @@ export default defineConfig(async ({ mode }) => {
   return defineConfig({
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, 'src'),
+        '@': path.resolve(import.meta.dirname, 'src'),
       },
     },
     define: {
       '__DEV__': JSON.stringify(mode !== 'production'),
-      'import.meta.env.VITE_APP_VERSION': JSON.stringify(version),
+      'import.meta.env.VITE_APP_VERSION': JSON.stringify(data.version),
       'import.meta.env.VITE_COMMIT_HASH': JSON.stringify(data.commitHash),
       'import.meta.env.VITE_APP_BUILDTIME': JSON.stringify(data.date.toISOString()),
     },
