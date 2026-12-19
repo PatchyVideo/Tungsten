@@ -14,7 +14,6 @@ const emit = defineEmits<{
 const selectedOp = useVModel(props, 'selectedOp', emit)
 
 const rootEl = shallowRef<HTMLDivElement | null>()
-const optionsEl = shallowRef<HTMLDivElement | null>()
 
 const rootPos = useElementBounding(rootEl, { immediate: true })
 const { y: scrollY, x: scrollX } = useWindowScroll()
@@ -36,7 +35,6 @@ const optionsLeft = computed(() => rootPos.left.value + scrollX.value)
       </HListboxButton>
       <Teleport to="body">
         <div
-          ref="optionsEl"
           class="absolute z-51 px-1 pb-2 pt-1 -mx-1"
           :style="{
             top: `${optionsTop}px`,

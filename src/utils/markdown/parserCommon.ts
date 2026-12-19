@@ -95,7 +95,7 @@ export function facePlugin(markdownIt: MarkdownIt) {
 
     const face = markdownIt.utils.unescapeMd(state.src.slice(start + 7, state.pos))
 
-    if (face.match(/\s/)) {
+    if (/\s/.test(face)) {
       state.pos = start
       return false
     }

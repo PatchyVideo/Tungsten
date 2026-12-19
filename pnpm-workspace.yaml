@@ -1,5 +1,10 @@
 packages:
   - .
+
+overrides:
+  # Keep ESLint's Markdown parser on a patched KaTeX until micromark updates its range.
+  micromark-extension-math@3.1.0>katex: ^0.19.0
+
 allowBuilds:
   esbuild: true
   unrs-resolver: true

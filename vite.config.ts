@@ -64,9 +64,6 @@ export default defineConfig(async ({ mode }) => {
             'graphql-tag': [
               'gql',
             ],
-            'nprogress': [
-              ['default', 'NProgress'],
-            ],
             'vue-toastification': ['useToast'],
           },
           {

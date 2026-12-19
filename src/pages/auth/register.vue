@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { type ApiError, unwrap } from '@/apis/request'
+import type { ApiError } from '@/apis/request'
+import { unwrap } from '@/apis/request'
 
 const username = ref<string>('')
 const password = ref<string>('')

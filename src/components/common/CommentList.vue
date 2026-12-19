@@ -398,7 +398,7 @@ function refresh() {
               取消
             </button>
             <button
-              class="bg-red-500 text-white btn hover:bg-red-600"
+              class="bg-red-500 btn text-white hover:bg-red-600"
               @click="confirmDelete"
             >
               删除

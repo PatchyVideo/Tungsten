@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import type { ApiError } from '@/apis/request'
 import { storeToRefs } from 'pinia'
-import { type ApiError, unwrap } from '@/apis/request'
+import { unwrap } from '@/apis/request'
 
 setSiteTitle('个人信息')
 
